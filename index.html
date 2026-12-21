@@ -24,9 +24,36 @@ html, body {
 
 /* CHANGE HERE - HEADER BACKGROUND COLOR */
 
+/* CHANGE HERE - HEADER BACKGROUND COLOR */
+
 #czMainHeader {
+    --czHeaderColor: #f1eafa;
+
     width: 100%;
-    background-color: #f1eafa;
+    background-color: var(--czHeaderColor);
+    position: relative;
+    margin-bottom: 10px;
+}
+
+/* BOTTOM SEMICIRCLE CURVES */
+
+#czMainHeader::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 100%;
+    height: 11px;
+
+    background-image: radial-gradient(
+        circle at 10px 1px,
+        var(--czHeaderColor) 10px,
+        transparent 10.5px
+    );
+
+    background-size: 20px 11px;
+    background-repeat: repeat-x;
+    pointer-events: none;
 }
 
 /* TOP HEADER */
