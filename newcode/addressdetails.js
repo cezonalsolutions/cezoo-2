@@ -7,6 +7,7 @@
 
     let selectedLocation = null;
     let addressType = "Home";
+    let focusTimer = null;
 
 
     /* =========================================
@@ -35,6 +36,7 @@
 
             width: 100%;
             height: 100dvh;
+            max-height: 100dvh;
 
             background: var(--czDetailsBackground);
 
@@ -47,6 +49,9 @@
             color: #141419;
 
             overflow: hidden;
+
+            touch-action: pan-y;
+            overscroll-behavior: none;
 
             -webkit-tap-highlight-color: transparent;
         }
@@ -67,10 +72,12 @@
 
 
         /* =====================================
-           TOP HEADER
+           FIXED TOP HEADER
         ===================================== */
 
         #czDetailsHeader {
+
+            position: relative;
 
             width: 100%;
 
@@ -82,7 +89,9 @@
 
             background: #ffffff;
 
-            flex-shrink: 0;
+            flex: 0 0 auto;
+
+            z-index: 10;
         }
 
         #czDetailsBack {
@@ -99,13 +108,17 @@
             border: none;
             outline: none;
             background: transparent;
+            box-shadow: none;
 
             padding: 0;
+            margin: 0;
 
             color: #45454d;
             font-size: 19px;
 
             cursor: pointer;
+
+            -webkit-tap-highlight-color: transparent;
         }
 
         #czDetailsCityTitle {
@@ -147,22 +160,36 @@
 
 
         /* =====================================
-           SCROLLABLE FORM
+           FULLY SCROLLABLE FORM CONTENT
         ===================================== */
 
         #czDetailsContent {
 
-            flex: 1;
-            min-height: 0;
+            position: relative;
 
+            flex: 1 1 0%;
+
+            width: 100%;
+            min-height: 0;
+            height: 0;
+
+            display: block;
+
+            overflow-x: hidden;
             overflow-y: auto;
 
-            padding: 20px 16px 24px;
+            padding: 20px 16px 30px;
 
-            overscroll-behavior: contain;
+            touch-action: pan-y;
+
+            overscroll-behavior-y: contain;
+
             -webkit-overflow-scrolling: touch;
 
             scrollbar-width: none;
+
+            scroll-padding-top: 16px;
+            scroll-padding-bottom: 24px;
         }
 
         #czDetailsContent::-webkit-scrollbar {
@@ -189,6 +216,11 @@
 
         .czDetailsCard {
 
+            width: 100%;
+            height: auto;
+
+            flex-shrink: 0;
+
             background: #ffffff;
 
             border-radius: 14px;
@@ -200,6 +232,13 @@
             gap: 13px;
 
             margin-bottom: 22px;
+
+            overflow: visible;
+        }
+
+        #czDetailsLocationCard {
+
+            margin-bottom: 0;
         }
 
 
@@ -213,6 +252,8 @@
 
             width: 100%;
             min-height: 48px;
+
+            flex-shrink: 0;
         }
 
         .czDetailsField input,
@@ -224,6 +265,7 @@
             height: 48px;
 
             padding: 0 13px;
+            margin: 0;
 
             background: var(--czDetailsInputBackground);
 
@@ -242,6 +284,8 @@
 
             appearance: none;
             -webkit-appearance: none;
+
+            touch-action: manipulation;
         }
 
         .czDetailsField input::placeholder,
@@ -285,10 +329,13 @@
         .czDetailsField textarea:focus {
 
             border-color: var(--czDetailsGreen);
+
+            outline: none;
+            box-shadow: none;
         }
 
 
-        /* FLOAT LABEL TO TOP ON FOCUS OR TYPING */
+        /* FLOATING LABEL ON FOCUS OR TYPING */
 
         .czDetailsField input:focus + label,
         .czDetailsField input:not(:placeholder-shown) + label,
@@ -319,7 +366,10 @@
 
         .czDetailsReadonly {
 
+            width: 100%;
             min-height: 48px;
+
+            flex-shrink: 0;
 
             background: var(--czDetailsInputBackground);
 
@@ -370,6 +420,8 @@
                 repeat(3, minmax(0, 1fr));
 
             gap: 8px;
+
+            flex-shrink: 0;
         }
 
         .czDetailsType {
@@ -384,6 +436,7 @@
             gap: 6px;
 
             padding: 0 5px;
+            margin: 0;
 
             background: #f3f4f6;
 
@@ -406,6 +459,7 @@
         .czDetailsType i {
 
             font-size: 13px;
+            flex-shrink: 0;
         }
 
         .czDetailsType.active {
@@ -424,20 +478,28 @@
 
         #czDetailsFooter {
 
-            flex-shrink: 0;
+            position: relative;
+
+            flex: 0 0 auto;
 
             width: 100%;
+
+            bottom: auto;
 
             padding: 12px 16px
                 calc(12px + env(safe-area-inset-bottom, 0px));
 
             background: #ffffff;
+
+            z-index: 10;
         }
 
         #czDetailsSave {
 
             width: 100%;
             height: 48px;
+
+            flex-shrink: 0;
 
             display: flex;
             align-items: center;
@@ -473,7 +535,9 @@
         }
 
 
-        /* VALIDATION ERROR */
+        /* =====================================
+           VALIDATION ERROR
+        ===================================== */
 
         .czDetailsField.error input {
 
@@ -498,7 +562,9 @@
         }
 
 
-        /* KEYBOARD OPEN */
+        /* =====================================
+           KEYBOARD OPEN
+        ===================================== */
 
         #czDetailsPage.keyboard-open #czDetailsFooter {
 
@@ -506,7 +572,7 @@
         }
 
 
-        /* SMALL SCREENS */
+        /* SMALL MOBILE SCREENS */
 
         @media (max-width: 350px) {
 
@@ -524,13 +590,25 @@
 
         }
 
+
+        /* REDUCED MOTION */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #czDetailsPage * {
+
+                transition: none !important;
+            }
+
+        }
+
         `;
 
         document.head.appendChild(style);
 
 
         /* =========================================
-           ADDRESS DETAILS HTML
+           ADDRESS DETAILS PAGE HTML
         ========================================= */
 
         const page = document.createElement("section");
@@ -541,7 +619,7 @@
 
         page.innerHTML = `
 
-        <!-- TOP HEADER -->
+        <!-- FIXED TOP HEADER -->
 
         <header id="czDetailsHeader">
 
@@ -592,7 +670,8 @@
                            autocomplete="name"
                            maxlength="80">
 
-                    <label for="czDetailsName">
+                    <label for="czDetailsName"
+                           id="czDetailsNameLabel">
 
                         Receiver Name
 
@@ -613,7 +692,8 @@
                            autocomplete="tel-national"
                            maxlength="10">
 
-                    <label for="czDetailsMobile">
+                    <label for="czDetailsMobile"
+                           id="czDetailsMobileLabel">
 
                         Receiver Mobile
 
@@ -641,18 +721,28 @@
 
                 <div id="czDetailsTypes">
 
+
+                    <!-- HOME -->
+
                     <button class="czDetailsType active"
                             id="czDetailsHome"
                             data-type="Home"
                             aria-pressed="true"
                             type="button">
 
-                        <i class="fa-solid fa-house"></i>
+                        <i class="fa-solid fa-house"
+                           id="czDetailsHomeIcon"></i>
 
-                        <span>Home</span>
+                        <span id="czDetailsHomeText">
+
+                            Home
+
+                        </span>
 
                     </button>
 
+
+                    <!-- OFFICE -->
 
                     <button class="czDetailsType"
                             id="czDetailsOffice"
@@ -660,12 +750,19 @@
                             aria-pressed="false"
                             type="button">
 
-                        <i class="fa-solid fa-briefcase"></i>
+                        <i class="fa-solid fa-briefcase"
+                           id="czDetailsOfficeIcon"></i>
 
-                        <span>Office</span>
+                        <span id="czDetailsOfficeText">
+
+                            Office
+
+                        </span>
 
                     </button>
 
+
+                    <!-- OTHERS -->
 
                     <button class="czDetailsType"
                             id="czDetailsOthers"
@@ -673,9 +770,14 @@
                             aria-pressed="false"
                             type="button">
 
-                        <i class="fa-solid fa-tag"></i>
+                        <i class="fa-solid fa-tag"
+                           id="czDetailsOthersIcon"></i>
 
-                        <span>Others</span>
+                        <span id="czDetailsOthersText">
+
+                            Others
+
+                        </span>
 
                     </button>
 
@@ -687,7 +789,8 @@
                 <div class="czDetailsReadonly"
                      id="czDetailsCityBox">
 
-                    <span class="czDetailsReadonlyLabel">
+                    <span class="czDetailsReadonlyLabel"
+                          id="czDetailsCityLabel">
 
                         City Name
 
@@ -706,7 +809,8 @@
                 <div class="czDetailsReadonly"
                      id="czDetailsAddressBox">
 
-                    <span class="czDetailsReadonlyLabel">
+                    <span class="czDetailsReadonlyLabel"
+                          id="czDetailsAddressLabel">
 
                         Full Address
 
@@ -730,7 +834,8 @@
                            placeholder=" "
                            maxlength="100">
 
-                    <label for="czDetailsHouse">
+                    <label for="czDetailsHouse"
+                           id="czDetailsHouseLabel">
 
                         House / Floor Number
 
@@ -749,7 +854,8 @@
                            placeholder=" "
                            maxlength="150">
 
-                    <label for="czDetailsStreet">
+                    <label for="czDetailsStreet"
+                           id="czDetailsStreetLabel">
 
                         Building / Street
 
@@ -768,7 +874,8 @@
                            placeholder=" "
                            maxlength="50">
 
-                    <label for="czDetailsSaveAs">
+                    <label for="czDetailsSaveAs"
+                           id="czDetailsSaveAsLabel">
 
                         Save Address As
 
@@ -781,7 +888,7 @@
         </main>
 
 
-        <!-- FIXED BOTTOM BUTTON -->
+        <!-- FIXED BOTTOM SAVE BUTTON -->
 
         <footer id="czDetailsFooter">
 
@@ -800,6 +907,43 @@
         `;
 
         document.body.appendChild(page);
+
+
+        /* =========================================
+           SCROLL GESTURE FIX
+        ========================================= */
+
+        const detailsScroll = $("czDetailsContent");
+
+        [
+
+            "touchstart",
+            "touchmove",
+            "touchend",
+            "touchcancel",
+            "wheel"
+
+        ].forEach(eventName => {
+
+            detailsScroll.addEventListener(
+
+                eventName,
+
+                function (event) {
+
+                    event.stopPropagation();
+
+                },
+
+                {
+
+                    passive: true
+
+                }
+
+            );
+
+        });
 
 
         /* =========================================
@@ -830,7 +974,9 @@
                     function () {
 
                         setAddressType(
+
                             button.dataset.type
+
                         );
 
                     }
@@ -862,7 +1008,7 @@
 
 
         /* =========================================
-           INPUT FOCUS AND VALIDATION
+           INPUT VALIDATION RESET
         ========================================= */
 
         page.querySelectorAll("input")
@@ -883,41 +1029,54 @@
 
                 );
 
-                input.addEventListener(
+            });
 
-                    "focus",
+
+        /* =========================================
+           FOCUSED INPUT SCROLL FIX
+        ========================================= */
+
+        detailsScroll.addEventListener(
+
+            "focusin",
+
+            function (event) {
+
+                const field = event.target;
+
+                if (!field.matches("input, textarea")) {
+
+                    return;
+
+                }
+
+                clearTimeout(focusTimer);
+
+                focusTimer = setTimeout(
 
                     function () {
 
-                        const field = this;
+                        if (
 
-                        setTimeout(() => {
+                            document.activeElement !== field ||
 
-                            if (
+                            !page.classList.contains("open")
 
-                                document.activeElement === field &&
+                        ) return;
 
-                                page.classList.contains("open")
+                        updateViewport();
 
-                            ) {
+                        keepInputVisible(field);
 
-                                field.scrollIntoView({
+                    },
 
-                                    behavior: "smooth",
-
-                                    block: "nearest"
-
-                                });
-
-                            }
-
-                        }, 300);
-
-                    }
+                    350
 
                 );
 
-            });
+            }
+
+        );
 
 
         /* =========================================
@@ -934,7 +1093,7 @@
 
 
         /* =========================================
-           CONNECT CONFIRM DETAILS FROM MAP
+           CONNECT MAP CONFIRM DETAILS BUTTON
         ========================================= */
 
         document.addEventListener(
@@ -948,6 +1107,7 @@
                 open(event.detail);
 
                 const mapNotice =
+
                     $("czAddMapNotice");
 
                 if (mapNotice) {
@@ -966,7 +1126,7 @@
 
 
         /* =========================================
-           MOBILE KEYBOARD HANDLING
+           MOBILE KEYBOARD VIEWPORT EVENTS
         ========================================= */
 
         if (window.visualViewport) {
@@ -998,7 +1158,9 @@
         );
 
 
-        /* GLOBAL FUNCTIONS */
+        /* =========================================
+           GLOBAL FUNCTIONS
+        ========================================= */
 
         window.czOpenAddressDetails = open;
 
@@ -1008,7 +1170,66 @@
 
 
     /* =========================================
-       ADDRESS TYPE
+       KEEP FOCUSED INPUT VISIBLE
+    ========================================= */
+
+    function keepInputVisible(field) {
+
+        const scroll = $("czDetailsContent");
+
+        if (!scroll || !field) return;
+
+        const fieldRect =
+
+            field.getBoundingClientRect();
+
+        const scrollRect =
+
+            scroll.getBoundingClientRect();
+
+
+        /* INPUT BELOW VISIBLE AREA */
+
+        if (
+
+            fieldRect.bottom >
+
+            scrollRect.bottom - 16
+
+        ) {
+
+            scroll.scrollTop +=
+
+                fieldRect.bottom -
+
+                scrollRect.bottom + 24;
+
+        }
+
+
+        /* INPUT ABOVE VISIBLE AREA */
+
+        else if (
+
+            fieldRect.top <
+
+            scrollRect.top + 16
+
+        ) {
+
+            scroll.scrollTop -=
+
+                scrollRect.top -
+
+                fieldRect.top + 24;
+
+        }
+
+    }
+
+
+    /* =========================================
+       ADDRESS TYPE SELECTION
     ========================================= */
 
     function setAddressType(type) {
@@ -1086,7 +1307,7 @@
             fullAddress;
 
 
-        /* UPDATE AUTO DETECTED ADDRESS */
+        /* UPDATE AUTO DETECTED CITY AND ADDRESS */
 
         $("czDetailsCityValue").textContent =
 
@@ -1136,9 +1357,19 @@
 
         );
 
-        $("czDetailsContent").scrollTop = 0;
+
+        /* UPDATE VIEWPORT */
 
         updateViewport();
+
+
+        /* RESET SCROLL POSITION */
+
+        requestAnimationFrame(() => {
+
+            $("czDetailsContent").scrollTop = 0;
+
+        });
 
     }
 
@@ -1150,6 +1381,8 @@
     function close() {
 
         const page = $("czDetailsPage");
+
+        clearTimeout(focusTimer);
 
         if (page.contains(document.activeElement)) {
 
@@ -1173,7 +1406,12 @@
 
         );
 
+
+        /* RESET VIEWPORT STYLES */
+
         page.style.height = "";
+
+        page.style.maxHeight = "";
 
         page.style.top = "";
 
@@ -1183,7 +1421,7 @@
 
 
     /* =========================================
-       KEEP SAVE BUTTON ABOVE KEYBOARD
+       MOBILE KEYBOARD AND VIEWPORT FIX
     ========================================= */
 
     function updateViewport() {
@@ -1200,29 +1438,39 @@
 
         const viewport = window.visualViewport;
 
-        if (!viewport) {
 
-            page.style.height =
+        /* ACTUAL VISIBLE SCREEN HEIGHT */
 
-                window.innerHeight + "px";
+        const height = viewport
 
-            return;
+            ? viewport.height
 
-        }
+            : window.innerHeight;
 
-        page.style.height =
 
-            viewport.height + "px";
+        /* VISIBLE SCREEN TOP POSITION */
 
-        page.style.top =
+        const top = viewport
 
-            viewport.offsetTop + "px";
+            ? viewport.offsetTop
+
+            : 0;
+
+
+        /* UPDATE PAGE HEIGHT */
+
+        page.style.height = height + "px";
+
+        page.style.maxHeight = height + "px";
+
+        page.style.top = top + "px";
+
+
+        /* DETECT KEYBOARD */
 
         const keyboardOpen =
 
-            window.innerHeight -
-
-            viewport.height > 100;
+            window.innerHeight - height > 100;
 
         page.classList.toggle(
 
@@ -1254,11 +1502,20 @@
             input.closest(".czDetailsField")
                 ?.classList.add("error");
 
-            input.focus();
+            input.focus({
+
+                preventScroll: true
+
+            });
+
+            keepInputVisible(input);
 
         }
 
     }
+
+
+    /* HIDE ERROR MESSAGE */
 
     function hideError() {
 
@@ -1279,11 +1536,18 @@
 
         if (!selectedLocation) {
 
-            showError("Please select your location.");
+            showError(
+
+                "Please select your location."
+
+            );
 
             return;
 
         }
+
+
+        /* GET INPUT VALUES */
 
         const receiverName =
 
@@ -1323,7 +1587,7 @@
         }
 
 
-        /* MOBILE VALIDATION */
+        /* MOBILE NUMBER VALIDATION */
 
         if (!/^[6-9][0-9]{9}$/.test(receiverMobile)) {
 
@@ -1374,7 +1638,9 @@
         }
 
 
-        /* FINAL ADDRESS OBJECT */
+        /* =====================================
+           FINAL ADDRESS OBJECT
+        ===================================== */
 
         const addressData = {
 
@@ -1401,7 +1667,9 @@
         };
 
 
-        /* SAVE LOCALLY */
+        /* =====================================
+           SAVE ADDRESS LOCALLY
+        ===================================== */
 
         try {
 
@@ -1409,7 +1677,9 @@
 
             let addresses = JSON.parse(
 
-                localStorage.getItem(storageKey) || "[]"
+                localStorage.getItem(storageKey) ||
+
+                "[]"
 
             );
 
@@ -1419,7 +1689,13 @@
 
             }
 
+
+            /* ADD NEW ADDRESS */
+
             addresses.push(addressData);
+
+
+            /* SAVE ALL ADDRESSES */
 
             localStorage.setItem(
 
@@ -1428,6 +1704,9 @@
                 JSON.stringify(addresses)
 
             );
+
+
+            /* SAVE CURRENT SELECTED ADDRESS */
 
             localStorage.setItem(
 
@@ -1450,12 +1729,14 @@
         }
 
 
-        /* EXPOSE SAVED ADDRESS */
+        /* =====================================
+           EXPOSE SAVED ADDRESS
+        ===================================== */
 
         window.czSavedAddress = addressData;
 
 
-        /* DISPATCH ADDRESS SAVED EVENT */
+        /* DISPATCH SAVED ADDRESS EVENT */
 
         document.dispatchEvent(
 
@@ -1474,7 +1755,9 @@
         );
 
 
-        /* UPDATE HOME HEADER */
+        /* =====================================
+           UPDATE HOME PAGE ADDRESS
+        ===================================== */
 
         const homeType = $("czAddressType");
 
@@ -1509,13 +1792,20 @@
         }
 
 
-        /* CLOSE ALL ADDRESS PAGES */
+        /* =====================================
+           CLOSE ALL ADDRESS PAGES
+        ===================================== */
 
         close();
 
+
+        /* CLOSE MAP PAGE */
+
         if (
 
-            typeof window.czCloseAddAddress === "function"
+            typeof window.czCloseAddAddress ===
+
+            "function"
 
         ) {
 
@@ -1523,9 +1813,14 @@
 
         }
 
+
+        /* CLOSE SEARCH LOCATION PAGE */
+
         if (
 
-            typeof window.czCloseLocationPage === "function"
+            typeof window.czCloseLocationPage ===
+
+            "function"
 
         ) {
 
@@ -1537,7 +1832,7 @@
 
 
     /* =========================================
-       INITIALIZE
+       INITIALIZE ADDRESS DETAILS PAGE
     ========================================= */
 
     if (document.readyState === "loading") {
@@ -1548,7 +1843,11 @@
 
             init,
 
-            { once: true }
+            {
+
+                once: true
+
+            }
 
         );
 
