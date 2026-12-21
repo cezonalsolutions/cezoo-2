@@ -13,11 +13,12 @@
     const COLOR_ONE = "#FFD600";
     const COLOR_TWO = "#16A34A";
 
-    /* CHANGE HERE - SPINNER SPEED */
+    /* CHANGE HERE - SPINNER SETTINGS */
 
-    const SPINNER_SPEED = "0.28s";
+    const SPINNER_SIZE = 26;
+    const SPINNER_SPEED = "0.35s";
+    const SPINNER_TOP = -18;
     const MIN_PULL = 12;
-    const REFRESH_DISTANCE = 65;
 
     /* CREATE SPINNER CSS */
 
@@ -35,69 +36,56 @@
             overflow: visible;
         }
 
+        /* SPINNER CONTAINER */
+
         #czPullSpinnerMount {
             position: absolute;
-            top: -5px;
+            top: ${SPINNER_TOP}px;
             left: 50%;
 
-            width: 34px;
-            height: 34px;
+            width: ${SPINNER_SIZE}px;
+            height: ${SPINNER_SIZE}px;
 
             display: flex;
             align-items: center;
             justify-content: center;
 
-            /* NO BACKGROUND OR SHADOW */
-
             background: transparent;
-            box-shadow: none;
             border: none;
-
-            transform: translate(-50%, -50%) scale(0.6);
+            box-shadow: none;
 
             opacity: 0;
             visibility: hidden;
 
+            transform: translate(-50%, -50%) scale(0.7);
+
             pointer-events: none;
 
             transition:
-                opacity 0.12s ease,
-                transform 0.12s ease;
+                opacity 0.18s ease,
+                transform 0.18s ease,
+                visibility 0.18s;
         }
+
+        /* SHOW SPINNER */
 
         #czPullSpinnerMount.czPullVisible {
             opacity: 1;
             visibility: visible;
+
             transform: translate(-50%, -50%) scale(1);
         }
 
-        /* YELLOW AND GREEN SPINNER */
+        /* SMOOTH ROUNDED SPINNER */
 
         #czPullSpinnerCircle {
-            width: 25px;
-            height: 25px;
+            width: 100%;
+            height: 100%;
 
-            border-radius: 50%;
+            display: block;
+            overflow: visible;
 
-            background: conic-gradient(
-                ${COLOR_ONE} 0deg,
-                ${COLOR_TWO} 140deg,
-                ${COLOR_TWO} 240deg,
-                transparent 310deg,
-                transparent 360deg
-            );
-
-            -webkit-mask: radial-gradient(
-                farthest-side,
-                transparent calc(100% - 3px),
-                #000 calc(100% - 2.5px)
-            );
-
-            mask: radial-gradient(
-                farthest-side,
-                transparent calc(100% - 3px),
-                #000 calc(100% - 2.5px)
-            );
+            transform-origin: center;
 
             animation: czPullFastSpin
                        ${SPINNER_SPEED}
@@ -131,14 +119,54 @@
 
     document.head.appendChild(style);
 
-    /* CREATE SPINNER */
+    /* CREATE PREMIUM SVG SPINNER */
 
     const spinner = document.createElement("div");
 
     spinner.id = "czPullSpinnerMount";
 
     spinner.innerHTML = `
-        <div id="czPullSpinnerCircle"></div>
+
+        <svg id="czPullSpinnerCircle"
+             viewBox="0 0 40 40"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <defs>
+
+                <linearGradient
+                    id="czPullSpinnerGradient"
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%">
+
+                    <stop offset="0%"
+                          stop-color="${COLOR_ONE}"/>
+
+                    <stop offset="40%"
+                          stop-color="${COLOR_ONE}"/>
+
+                    <stop offset="75%"
+                          stop-color="#86C900"/>
+
+                    <stop offset="100%"
+                          stop-color="${COLOR_TWO}"/>
+
+                </linearGradient>
+
+            </defs>
+
+            <circle cx="20"
+                    cy="20"
+                    r="15"
+                    fill="none"
+                    stroke="url(#czPullSpinnerGradient)"
+                    stroke-width="4.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="70 24.25"/>
+
+        </svg>
+
     `;
 
     middle.appendChild(spinner);
@@ -147,29 +175,45 @@
 
     let startX = 0;
     let startY = 0;
-    let pullDistance = 0;
-
     let canPull = false;
-    let refreshing = false;
+
+    let hideTimer = null;
+
+    /* SHOW SPINNER */
 
     function showSpinner() {
+
+        clearTimeout(hideTimer);
+
         spinner.classList.add("czPullVisible");
+
     }
 
+    /* HIDE SPINNER */
+
     function hideSpinner() {
+
+        clearTimeout(hideTimer);
+
         spinner.classList.remove("czPullVisible");
+
     }
 
     /* TOUCH START */
 
     document.addEventListener("touchstart", function (e) {
 
-        if (refreshing || e.touches.length !== 1) return;
+        if (e.touches.length !== 1) {
+
+            canPull = false;
+            hideSpinner();
+
+            return;
+
+        }
 
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
-
-        pullDistance = 0;
 
         canPull = window.scrollY <= 0;
 
@@ -179,42 +223,53 @@
 
     document.addEventListener("touchmove", function (e) {
 
-        if (!canPull || refreshing) return;
+        if (!canPull) return;
 
-        if (e.touches.length !== 1) return;
-
-        const moveX = e.touches[0].clientX - startX;
-        const moveY = e.touches[0].clientY - startY;
-
-        /* IGNORE HORIZONTAL SWIPE */
-
-        if (Math.abs(moveX) > Math.abs(moveY)) {
+        if (e.touches.length !== 1) {
 
             canPull = false;
             hideSpinner();
 
             return;
+
+        }
+
+        const moveX = e.touches[0].clientX - startX;
+        const moveY = e.touches[0].clientY - startY;
+
+        /* IGNORE HORIZONTAL SWIPES */
+
+        if (Math.abs(moveX) > Math.abs(moveY)) {
+
+            canPull = false;
+
+            hideSpinner();
+
+            return;
+
         }
 
         /* ONLY DOWNWARD PULL */
 
         if (moveY <= 0 || window.scrollY > 0) {
 
-            pullDistance = 0;
             hideSpinner();
 
             return;
+
         }
 
         /* PREVENT CONTENT MOVEMENT */
 
         if (e.cancelable) {
+
             e.preventDefault();
+
         }
 
-        pullDistance = moveY;
+        /* SHOW SPINNER */
 
-        if (pullDistance >= MIN_PULL) {
+        if (moveY >= MIN_PULL) {
 
             showSpinner();
 
@@ -226,32 +281,19 @@
 
     }, { passive: false });
 
-    /* TOUCH RELEASE */
+    /* TOUCH RELEASE - NO PAGE REFRESH */
 
     document.addEventListener("touchend", function () {
 
-        if (refreshing) return;
+        canPull = false;
 
-        if (canPull && pullDistance >= REFRESH_DISTANCE) {
+        clearTimeout(hideTimer);
 
-            refreshing = true;
-
-            showSpinner();
-
-            setTimeout(function () {
-
-                window.location.reload();
-
-            }, 500);
-
-        } else {
+        hideTimer = setTimeout(function () {
 
             hideSpinner();
 
-        }
-
-        canPull = false;
-        pullDistance = 0;
+        }, 250);
 
     }, { passive: true });
 
@@ -260,11 +302,8 @@
     document.addEventListener("touchcancel", function () {
 
         canPull = false;
-        pullDistance = 0;
 
-        if (!refreshing) {
-            hideSpinner();
-        }
+        hideSpinner();
 
     }, { passive: true });
 
