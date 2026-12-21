@@ -285,6 +285,21 @@
             overflow: hidden;
         }
 
+
+        #czLocationPage [hidden]{display:none!important}
+        #czLocPageHeader,#czLocSearchContainer,#czLocActions{flex-shrink:0}
+        #czLocResults{flex:1 1 0%;height:0;min-height:0;overflow-y:auto;touch-action:pan-y}
+        .czLocResultItem,.czLocSkeletonRow{display:flex;align-items:flex-start;gap:12px;width:100%;padding:15px 16px;border:0;border-bottom:1px solid #eee;background:white;text-align:left;font-family:inherit}
+        .czLocResultItem{cursor:pointer}
+        .czLocResultPin{width:20px;height:22px;flex-shrink:0;fill:none;stroke:#141419;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+        .czLocResultCopy{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+        .czLocResultName{font-size:14px;font-weight:550;color:#141419;overflow-wrap:anywhere}
+        .czLocResultAddress{font-size:12px;color:#929292;line-height:1.5;overflow-wrap:anywhere}
+        .czLocSkeleton{border-radius:5px;background:linear-gradient(90deg,#eee 25%,#fafafa 50%,#eee 75%);background-size:200% 100%;animation:czLocShimmer 1.2s linear infinite}
+        @keyframes czLocShimmer{to{background-position:-200% 0}}
+        #czLocClear{border:0;background:transparent;color:#9296a0;font-size:22px;padding:0;cursor:pointer}
+        .czLocMessage{padding:24px 16px;text-align:center;font-size:13px;color:#929292}
+        @media(prefers-reduced-motion:reduce){.czLocSkeleton{animation:none}}
         `;
 
         document.head.appendChild(style);
@@ -353,6 +368,7 @@
                            aria-label="Search for your location"
                            autocomplete="off"
                            spellcheck="false">
+                    <button id="czLocClear" type="button" aria-label="Clear search" hidden>×</button>
 
                 </div>
 
@@ -425,6 +441,72 @@
             document.getElementById("czLocSearchBox");
 
 
+
+        const actions = document.getElementById("czLocActions");
+        const results = document.getElementById("czLocResults");
+        const clear = document.getElementById("czLocClear");
+        let timer, generation = 0, library, token;
+        const isOpen = () => locationPage.classList.contains("czLocPageOpen");
+        const valid = id => isOpen() && id === generation;
+        function shimmer(){
+            results.setAttribute("aria-busy","true");
+            results.innerHTML = Array.from({length:5},()=>`<div class="czLocSkeletonRow" aria-hidden="true"><div class="czLocSkeleton" style="width:20px;height:22px;flex-shrink:0"></div><div class="czLocResultCopy"><div class="czLocSkeleton" style="width:48%;height:13px"></div><div class="czLocSkeleton" style="width:88%;height:10px"></div></div></div>`).join("");
+        }
+        function message(text){
+            results.replaceChildren(); results.setAttribute("aria-busy","false");
+            const node=document.createElement("div");node.className="czLocMessage";node.textContent=text;results.append(node);
+        }
+        async function getLibrary(){
+            for(let i=0;i<100&&!window.google?.maps?.importLibrary;i++) await new Promise(r=>setTimeout(r,100));
+            if(!window.google?.maps?.importLibrary) throw Error("Google Maps unavailable");
+            return library ||= await google.maps.importLibrary("places");
+        }
+        function render(predictions){
+            results.replaceChildren();results.setAttribute("aria-busy","false");
+            for(const prediction of predictions){
+                const button=document.createElement("button");button.type="button";button.className="czLocResultItem";
+                button.innerHTML=`<svg class="czLocResultPin" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span class="czLocResultCopy"><span class="czLocResultName"></span><span class="czLocResultAddress"></span></span>`;
+                const full=prediction.text?.toString()||"";
+                button.querySelector(".czLocResultName").textContent=prediction.mainText?.toString()||full.split(",")[0];
+                button.querySelector(".czLocResultAddress").textContent=prediction.secondaryText?.toString()||full.split(",").slice(1).join(",").trim();
+                button.onclick=async()=>{
+                    const id=++generation;clearTimeout(timer);searchInput.blur();shimmer();
+                    try{
+                        const place=prediction.toPlace();token=null;
+                        await place.fetchFields({fields:["location","formattedAddress"]});
+                        if(!valid(id))return;
+                        if(!place.location||typeof window.czOpenAddAddress!=="function")throw Error("Map unavailable");
+                        await window.czOpenAddAddress({lat:place.location.lat(),lng:place.location.lng(),address:place.formattedAddress||full,zoom:19,source:"search"});
+                        if(valid(id))render(predictions);
+                    }catch(e){if(valid(id)){console.error(e);message("Unable to open location. Search again.");}}
+                };results.append(button);
+            }
+            results.scrollTop=0;
+        }
+        function search(){
+            clearTimeout(timer);const id=++generation;const query=searchInput.value.trim();
+            clear.hidden=!searchInput.value;actions.hidden=!!query;
+            if(!query){token=null;results.replaceChildren();results.setAttribute("aria-busy","false");return;}
+            shimmer();
+            timer=setTimeout(async()=>{
+                try{
+                    const lib=await getLibrary();if(!valid(id))return;
+                    token ||= new lib.AutocompleteSessionToken();
+                    const {suggestions}=await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({input:query,sessionToken:token,includedRegionCodes:["in"]});
+                    if(!valid(id))return;
+                    const predictions=(suggestions||[]).map(x=>x.placePrediction).filter(Boolean);
+                    if(predictions.length)render(predictions);else message("No locations found");
+                }catch(e){if(valid(id)){console.error(e);message("Unable to search locations. Please try again.");}}
+            },350);
+        }
+        searchInput.addEventListener("input",search);
+        clear.onclick=e=>{e.stopPropagation();searchInput.value="";search();searchInput.focus();};
+        function viewport(){if(!isOpen())return;locationPage.style.height=(window.visualViewport?.height||window.innerHeight)+"px";locationPage.style.top=(window.visualViewport?.offsetTop||0)+"px";}
+        window.visualViewport?.addEventListener("resize",viewport);
+        window.visualViewport?.addEventListener("scroll",viewport);
+        window.addEventListener("resize",viewport);
+        for(const name of ["touchstart","touchmove","touchend","wheel"])results.addEventListener(name,e=>e.stopPropagation(),{passive:true});
+
         /* OPEN LOCATION PAGE */
 
         function openLocationPage() {
@@ -441,6 +523,7 @@
             document.body.classList.add(
                 "czLocationPageActive"
             );
+            viewport();
 
         }
 
@@ -448,6 +531,7 @@
         /* CLOSE LOCATION PAGE */
 
         function closeLocationPage() {
+            searchInput.value=""; search(); locationPage.style.height=""; locationPage.style.top="";
 
             searchInput.blur();
 
