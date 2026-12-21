@@ -1,0 +1,111 @@
+/* CHANGE HERE - BOTTOM NAVIGATION COLORS */
+
+#czBottomNav {
+    --czNavBackground: #095b35;
+    --czNavIconBackground: #ffdf32;
+    --czNavTextColor: #ffffff;
+    --czNavDividerColor: rgba(255, 255, 255, 0.20);
+
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 8px 8px
+        calc(10px + env(safe-area-inset-bottom, 0px));
+
+    background: var(--czNavBackground);
+    border-radius: 22px 22px 0 0;
+
+    box-sizing: border-box;
+    z-index: 1000;
+
+    font-family: 'Plus Jakarta Sans', sans-serif;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* NAVIGATION ITEMS */
+
+.czNavItem {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+
+    color: var(--czNavTextColor);
+
+    cursor: pointer;
+    user-select: none;
+
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* YELLOW CIRCLE ICON */
+
+.czNavIconBox {
+    width: 30px;
+    height: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--czNavIconBackground);
+    border-radius: 50%;
+
+    color: #141419;
+}
+
+/* ICON SIZE */
+
+.czNavIconBox i {
+    font-size: 15px;
+}
+
+/* VERTICAL DIVIDERS */
+
+.czNavDivider {
+    width: 1px;
+    height: 32px;
+
+    flex-shrink: 0;
+
+    background: var(--czNavDividerColor);
+}
+
+/* REMOVE TAP SHADOW */
+
+.czNavItem:active {
+    background: transparent;
+    box-shadow: none;
+}
+
+/* BOTTOM SPACE */
+
+body {
+    padding-bottom:
+        calc(70px + env(safe-area-inset-bottom, 0px));
+}
