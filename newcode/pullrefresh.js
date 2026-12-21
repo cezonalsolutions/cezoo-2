@@ -17,7 +17,11 @@
 
     const SPINNER_SIZE = 26;
     const SPINNER_SPEED = "0.35s";
-    const SPINNER_TOP = -18;
+
+    /* CHANGE HERE - SPINNER POSITION */
+
+    const SPINNER_TOP = 5;
+
     const MIN_PULL = 12;
 
     /* CREATE SPINNER CSS */
@@ -119,7 +123,7 @@
 
     document.head.appendChild(style);
 
-    /* CREATE PREMIUM SVG SPINNER */
+    /* CREATE SVG SPINNER */
 
     const spinner = document.createElement("div");
 
@@ -242,11 +246,9 @@
         if (Math.abs(moveX) > Math.abs(moveY)) {
 
             canPull = false;
-
             hideSpinner();
 
             return;
-
         }
 
         /* ONLY DOWNWARD PULL */
@@ -256,7 +258,6 @@
             hideSpinner();
 
             return;
-
         }
 
         /* PREVENT CONTENT MOVEMENT */
