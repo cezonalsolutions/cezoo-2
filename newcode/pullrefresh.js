@@ -15,15 +15,16 @@
 
     /* CHANGE HERE - SPINNER SETTINGS */
 
-    const SPINNER_SIZE = 26;
-    const SPINNER_SPEED = "0.35s";
+   /* CHANGE HERE - SPINNER SETTINGS */
 
-    /* CHANGE HERE - SPINNER POSITION */
+const SPINNER_SIZE = 26;
+const SPINNER_SPEED = "0.35s";
 
-    const SPINNER_TOP = 5;
+/* CHANGE HERE - SPINNER POSITION */
 
-    const MIN_PULL = 12;
+const SPINNER_TOP = 13;
 
+const MIN_PULL = 12;
     /* CREATE SPINNER CSS */
 
     const style = document.createElement("style");
