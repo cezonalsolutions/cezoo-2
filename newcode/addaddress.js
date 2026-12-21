@@ -32,6 +32,8 @@
         style.id = "czAddAddressStyles";
 
         style.textContent = `
+        #czAddressType:empty { display: none !important; }
+
 
         #czAddAddressPage {
             position: fixed;
@@ -935,7 +937,7 @@
                 } catch (error) { notice("Unable to save location. Please try again."); return; }
                 window.czPendingAddress = location;
                 const type = $("czAddressType"), text = $("czAddressText");
-                if (type) type.textContent = "Location -";
+                if (type) type.textContent = "";
                 if (text) text.textContent = unique([location.area || location.street, location.city]).join(", ") || location.address;
                 close();
                 window.czCloseLocationPage?.();
