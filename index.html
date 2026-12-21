@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0,
+      maximum-scale=1.0, user-scalable=no">
+
+<title>CEZOO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+/* CHANGE HERE - HEADER BACKGROUND COLOR */
+
+#czMainHeader {
+    width: 100%;
+    background-color: #f1eafa;
+}
+
+/* TOP HEADER */
+
+.czTopHeader {
+    box-sizing: border-box;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 38px 16px 12px 16px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+/* LOCATION */
+
+.czLocationBlock {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+/* DELIVERY TIME */
+
+.czDeliveryTime {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.7px;
+    line-height: 1.3;
+    color: #141419;
+}
+
+.czDeliveryTime i {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* ADDRESS */
+
+.czAddressRow {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 5px;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: -0.3px;
+}
+
+/* ADDRESS TYPE */
+
+.czAddressType {
+    font-weight: 700;
+    color: #141419;
+    flex-shrink: 0;
+}
+
+/* ADDRESS TEXT */
+
+.czAddressText {
+    font-weight: 500;
+    color: #92919c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+/* DROPDOWN ICON */
+
+.czAddressArrow {
+    font-size: 12px;
+    color: #141419;
+    margin-left: 4px;
+    flex-shrink: 0;
+}
+
+/* PROFILE BUTTON */
+
+.czProfileButton {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #141419;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* PROFILE ICON */
+
+.czProfileIcon {
+    width: 32px;
+    height: 32px;
+    display: block;
+    flex-shrink: 0;
+}
+
+/* SEARCH CONTAINER */
+
+.czSearchContainer {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px 14px 12px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+/* SEARCH BAR */
+
+.czSearchBar {
+    box-sizing: border-box;
+    width: 100%;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 15px;
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* SEARCH ICON */
+
+.czSearchIcon {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: #9296a0;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+/* SEARCH INPUT */
+
+.czSearchInput {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    color: #141419;
+    cursor: pointer;
+}
+
+.czSearchInput::placeholder {
+    color: #9296a0;
+    font-weight: 400;
+    opacity: 1;
+}
+
+.czSearchInput::-webkit-search-cancel-button {
+    display: none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- CEZOO MAIN HEADER START -->
+
+<div class="czMainHeader"
+     id="czMainHeader">
+
+    <!-- TOP HEADER START -->
+
+    <header class="czTopHeader"
+            id="czTopHeader">
+
+        <!-- LOCATION START -->
+
+        <div class="czLocationBlock"
+             id="czLocationBlock">
+
+            <!-- DELIVERY TIME -->
+
+            <div class="czDeliveryTime"
+                 id="czDeliveryTime">
+
+                <i class="fa-solid fa-bolt"
+                   id="czDeliveryTimeIcon"></i>
+
+                <span id="czDeliveryTimeText">
+                    6 minutes
+                </span>
+
+            </div>
+
+            <!-- DELIVERY ADDRESS -->
+
+            <div class="czAddressRow"
+                 id="czAddressRow">
+
+                <span class="czAddressType"
+                      id="czAddressType">
+                    Home -
+                </span>
+
+                <span class="czAddressText"
+                      id="czAddressText">
+                    Venkatarayapuram, Tanuku
+                </span>
+
+                <i class="fa-solid fa-chevron-down czAddressArrow"
+                   id="czAddressArrow"></i>
+
+            </div>
+
+        </div>
+
+        <!-- LOCATION END -->
+
+        <!-- PROFILE START -->
+
+        <button class="czProfileButton"
+                id="czProfileButton"
+                type="button"
+                aria-label="Profile">
+
+            <svg class="czProfileIcon"
+                 id="czProfileIcon"
+                 viewBox="0 0 40 40"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <defs>
+                    <clipPath id="czProfileCircleClip">
+                        <circle cx="20"
+                                cy="20"
+                                r="18.5"/>
+                    </clipPath>
+                </defs>
+
+                <circle cx="20"
+                        cy="20"
+                        r="18.5"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.2"/>
+
+                <circle cx="20"
+                        cy="14"
+                        r="8"
+                        fill="currentColor"/>
+
+                <ellipse cx="20"
+                         cy="35"
+                         rx="17"
+                         ry="10"
+                         fill="currentColor"
+                         clip-path="url(#czProfileCircleClip)"/>
+
+            </svg>
+
+        </button>
+
+        <!-- PROFILE END -->
+
+    </header>
+
+    <!-- TOP HEADER END -->
+
+
+    <!-- SEARCH BAR START -->
+
+    <div class="czSearchContainer"
+         id="czSearchContainer">
+
+        <div class="czSearchBar"
+             id="czSearchBar">
+
+            <svg class="czSearchIcon"
+                 id="czSearchIcon"
+                 viewBox="0 0 24 24"
+                 xmlns="http://www.w3.org/2000/svg">
+
+                <circle cx="10"
+                        cy="10"
+                        r="7.5"/>
+
+                <path d="M15.5 15.5L22 22"/>
+
+            </svg>
+
+            <input class="czSearchInput"
+                   id="czSearchInput"
+                   type="search"
+                   placeholder='Search "Face Wash"'
+                   aria-label="Search products"
+                   autocomplete="off"
+                   readonly>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH BAR END -->
+
+</div>
+
+<!-- CEZOO MAIN HEADER END -->
+
+</body>
+</html>
