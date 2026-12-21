@@ -461,7 +461,46 @@ html, body {
 
 </nav>
 
-<!-- CEZOO BOTTOM NAVIGATION END -->
+
 </body>
+
 <script src="newcode/pullrefresh.js?v=6"></script>
+<script src="newcode/location.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- CEZOO GOOGLE MAPS API -->
+
+<script
+    src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD2hgcJp6XDdASnobecdVBlq4KBc_UYCvI&libraries=places&loading=async"
+    async
+    defer>
+</script>
+<script>
+
+const SUPABASE_URL =
+    "https://ycqwdeiykbkfmmlpgdzd.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_-4RzQVudUy_VsvSpHTxNfg_hrdsQW0j";
+
+
+
+if (!window._supabaseClient) {
+
+    window._supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+}
+
+
+
+const supabaseClient = window._supabaseClient;
+
+console.log("CEZOO: Supabase client initialized");
+
+</script>
+
+
 </html>
