@@ -6,6 +6,7 @@
     const MIN_ZOOM = 18;
     const $ = id => document.getElementById(id);
 
+    let directSelection = false;
     let map;
     let geocoder;
     let selected = null;
@@ -925,6 +926,22 @@
         $("czAddConfirm").onclick = function () {
 
             if (!selected) return;
+            if (directSelection) {
+                const location = {...selected, source:"search"};
+                try {
+                    localStorage.setItem("czSelectedAddress", JSON.stringify(location));
+                    localStorage.setItem("cezooUserLat", String(location.lat));
+                    localStorage.setItem("cezooUserLon", String(location.lng));
+                } catch (error) { notice("Unable to save location. Please try again."); return; }
+                window.czPendingAddress = location;
+                const type = $("czAddressType"), text = $("czAddressText");
+                if (type) type.textContent = "Location -";
+                if (text) text.textContent = unique([location.area || location.street, location.city]).join(", ") || location.address;
+                close();
+                window.czCloseLocationPage?.();
+                document.dispatchEvent(new CustomEvent("cz:location-selected", {detail:location}));
+                return;
+            }
 
             window.czPendingAddress = {
 
@@ -1478,12 +1495,18 @@
        OPEN ADD ADDRESS PAGE
     ========================================= */
 
-    async function open() {
+    async function open(initialLocation = null) {
 
         if (active) return;
 
         active = true;
-
+        directSelection = initialLocation?.source === "search";
+        const hasLocation = Number.isFinite(initialLocation?.lat) && Number.isFinite(initialLocation?.lng);
+        const center = hasLocation ? {lat:initialLocation.lat,lng:initialLocation.lng} : {lat:16.754,lng:81.681};
+        const zoom = hasLocation ? 19 : 15;
+        invalidate();
+        $("czAddConfirm").textContent = directSelection ? "Confirm location" : "Confirm details";
+        $("czAddSearch").value = hasLocation ? (initialLocation.address || "") : "";
         const currentSession = ++session;
 
         $("czAddAddressPage")
@@ -1579,15 +1602,8 @@
 
                     {
 
-                        center: {
-
-                            lat: 16.754,
-
-                            lng: 81.681
-
-                        },
-
-                        zoom: 15,
+                        center: center,
+                        zoom: zoom,
 
                         minZoom: 3,
 
@@ -1669,6 +1685,7 @@
 
                 );
 
+                if (hasLocation) { map.setCenter(center); map.setZoom(zoom); }
                 resolveAddress();
 
             }
@@ -1705,6 +1722,7 @@
     function close() {
 
         active = false;
+        directSelection = false;
 
         session++;
 
