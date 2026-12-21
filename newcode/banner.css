@@ -24,13 +24,13 @@
     height: 11px;
 
     background-image: radial-gradient(
-        circle at 10px 1px,
-        var(--czBannerColor) 10px,
-        transparent 10.5px
+        ellipse 50% 10px at 50% 1px,
+        var(--czBannerColor) 95%,
+        transparent 100%
     );
 
     background-size: 20px 11px;
-    background-repeat: repeat-x;
+    background-repeat: round no-repeat;
     pointer-events: none;
 }
 
